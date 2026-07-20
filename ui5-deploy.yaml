@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://sap.github.io/ui5-tooling/schema/ui5.yaml.json
+
+specVersion: "4.0"
+metadata:
+  name: zpmgoc.zpmguidedordercreation
+type: application
+builder:
+  resources:
+    excludes:
+      - /test/**
+      - /localService/**
+  customTasks:
+    - name: deploy-to-abap
+      afterTask: generateCachebusterInfo
+      configuration:
+        target:
+          url: https://slaa9114.btc-lab.net/
+          client: '100'
+        app:
+          name: ZPMGOC
+          description: Gefuehrte Auftragserstellung
+          package: ZPM_GUIDEDORDERCREATION_UI
+          transport: B46K905832
+        exclude:
+          - /test/

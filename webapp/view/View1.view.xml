@@ -1,0 +1,202 @@
+<mvc:View controllerName="zpmgoc.zpmguidedordercreation.controller.View1"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form"
+    xmlns:mdc="sap.ui.mdc"
+    xmlns:mdcvh="sap.ui.mdc.valuehelp"
+    xmlns:mdcvhc="sap.ui.mdc.valuehelp.content"
+    xmlns="sap.m">
+    <Page id="page" title="{i18n>title}">
+        <dependents>
+            <!-- Wertehilfe (F4) für die Anlage – MDC ValueHelp, Datenquelle: AssetVHV4Set -->
+            <mdc:ValueHelp id="assetValueHelp"
+                delegate="{name: 'sap/ui/mdc/odata/v4/ValueHelpDelegate', payload: {}}">
+                <!-- Typeahead: Vorschlagsliste während der Eingabe -->
+                <mdc:typeahead>
+                    <mdcvh:Popover id="assetVhPopover">
+                        <mdcvhc:MTable id="assetTypeaheadContent"
+                            keyPath="Asset"
+                            descriptionPath="AssetText">
+                            <Table id="assetTypeaheadTable"
+                                width="30rem"
+                                mode="SingleSelectMaster"
+                                items="{
+                                    path: '/AssetVHV4Set',
+                                    parameters: { $select: 'Asset,AssetText,RegionText' },
+                                    length: 10
+                                }">
+                                <columns>
+                                    <Column id="assetTaColAsset"><Text id="assetTaColAssetText" text="{i18n>entryAssetLabel}"/></Column>
+                                    <Column id="assetTaColDesc"><Text id="assetTaColDescText" text="{i18n>assetColumnDescription}"/></Column>
+                                </columns>
+                                <ColumnListItem id="assetTaItem" type="Active">
+                                    <cells>
+                                        <Text id="assetTaCellAsset" text="{Asset}"/>
+                                        <Text id="assetTaCellDesc" text="{AssetText}"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </Table>
+                        </mdcvhc:MTable>
+                    </mdcvh:Popover>
+                </mdc:typeahead>
+                <!-- Dialog: vollständige F4-Hilfe mit Suche und Spalten -->
+                <mdc:dialog>
+                    <mdcvh:Dialog id="assetVhDialog" title="{i18n>assetValueHelpTitle}">
+                        <mdcvhc:MTable id="assetDialogContent"
+                            keyPath="Asset"
+                            descriptionPath="AssetText">
+                            <Table id="assetDialogTable"
+                                width="100%"
+                                growing="true"
+                                mode="SingleSelectLeft"
+                                items="{
+                                    path: '/AssetVHV4Set',
+                                    parameters: { $select: 'Asset,AssetText,Region,RegionText' },
+                                    length: 20
+                                }">
+                                <columns>
+                                    <Column id="assetDlgColAsset"><Text id="assetDlgColAssetText" text="{i18n>entryAssetLabel}"/></Column>
+                                    <Column id="assetDlgColDesc"><Text id="assetDlgColDescText" text="{i18n>assetColumnDescription}"/></Column>
+                                    <Column id="assetDlgColRegion"><Text id="assetDlgColRegionText" text="{i18n>assetColumnRegion}"/></Column>
+                                </columns>
+                                <ColumnListItem id="assetDlgItem" type="Active">
+                                    <cells>
+                                        <Text id="assetDlgCellAsset" text="{Asset}"/>
+                                        <Text id="assetDlgCellDesc" text="{AssetText}"/>
+                                        <Text id="assetDlgCellRegion" text="{RegionText}"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </Table>
+                        </mdcvhc:MTable>
+                    </mdcvh:Dialog>
+                </mdc:dialog>
+            </mdc:ValueHelp>
+        </dependents>
+        <content>
+            <!-- Geführte Auftragserstellung: Wizard mit 6 Schritten (Prozessfluss oben) -->
+            <Wizard id="orderWizard"
+                class="sapUiResponsivePadding--header sapUiResponsivePadding--content"
+                complete=".onWizardComplete">
+
+                <!-- Schritt 1 – Einstieg: technisches Objekt und Auftragsart -->
+                <WizardStep id="entryStep"
+                    title="{i18n>wizardStep1Title}"
+                    validated="true">
+
+                    <MessageStrip id="entryInfoStrip"
+                        class="sapUiSmallMarginBottom"
+                        text="{i18n>entryInfoStrip}"
+                        showIcon="true"/>
+
+                    <!-- Abschnitt: Wahl des technischen Objekts (Frage unter dem Titel) -->
+                    <VBox id="entryTechObjectHeader" class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+                        <Title id="entryTechObjectTitle" text="{i18n>entryTechObjectTitle}"/>
+                        <Text id="entryTechObjectText" text="{i18n>entryTechObjectText}" class="sapUiTinyMarginTop"/>
+                    </VBox>
+                    <form:SimpleForm id="entryTechObjectForm" editable="true" layout="ResponsiveGridLayout">
+                        <form:content>
+                            <Label id="entryAssetLabel" text="{i18n>entryAssetLabel}"/>
+                            <mdc:Field id="assetInput"
+                                value="{path: 'wizard>/assetId', type: 'sap.ui.model.type.String'}"
+                                valueHelp="assetValueHelp"
+                                width="100%"
+                                placeholder="{i18n>entryAssetPlaceholder}"/>
+                            <Label id="entryFunctionalLocationLabel" text="{i18n>entryFunctionalLocationLabel}"/>
+                            <Input id="functionalLocationInput"
+                                showValueHelp="true"
+                                valueHelpRequest=".onFunctionalLocationValueHelp"
+                                placeholder="{i18n>entryFunctionalLocationPlaceholder}"/>
+                        </form:content>
+                    </form:SimpleForm>
+
+                    <!-- Abschnitt: Wahl der Auftragsart (steuert später die Pfade A/B/C) -->
+                    <VBox id="entryOrderTypeHeader" class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+                        <Title id="entryOrderTypeTitle" text="{i18n>entryOrderTypeTitle}"/>
+                        <Text id="entryOrderTypeText" text="{i18n>entryOrderTypeText}" class="sapUiTinyMarginTop"/>
+                    </VBox>
+                    <SegmentedButton id="orderTypeSegmentedButton"
+                        width="100%"
+                        class="sapUiSmallMarginBottom"
+                        selectedKey="{wizard>/orderType}"
+                        selectionChange=".onOrderTypeChange">
+                        <items>
+                            <SegmentedButtonItem id="orderTypeRvAbrufItem" key="RV_ABRUF" text="{i18n>orderTypeRvAbruf}"/>
+                            <SegmentedButtonItem id="orderTypeIsPlannedItem" key="IS_GEPLANT" text="{i18n>orderTypeIsPlanned}"/>
+                            <SegmentedButtonItem id="orderTypeIsUnplannedItem" key="IS_UNGEPLANT" text="{i18n>orderTypeIsUnplanned}"/>
+                        </items>
+                    </SegmentedButton>
+                </WizardStep>
+
+                <!-- Schritt 2 – Termine und Tätigkeit / Leistung -->
+                <WizardStep id="supplierStep"
+                    title="{i18n>wizardStep2Title}"
+                    validated="true">
+
+                    <!-- Abschnitt: Wahl der Termine (Frage unter dem Titel) -->
+                    <VBox id="entryDatesHeader" class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+                        <Title id="entryDatesTitle" text="{i18n>entryDatesTitle}"/>
+                        <Text id="entryDatesText" text="{i18n>entryDatesText}" class="sapUiTinyMarginTop"/>
+                    </VBox>
+                    <form:SimpleForm id="entryDatesForm" editable="true" layout="ResponsiveGridLayout">
+                        <form:content>
+                            <Label id="entryStartDateLabel" text="{i18n>entryStartDateLabel}"/>
+                            <DatePicker id="startDatePicker" width="100%"/>
+                            <Label id="entryEndDateLabel" text="{i18n>entryEndDateLabel}"/>
+                            <DatePicker id="endDatePicker" width="100%"/>
+                        </form:content>
+                    </form:SimpleForm>
+
+                    <!-- Abschnitt: Wahl der Tätigkeit / Leistung (Frage unter dem Titel) -->
+                    <VBox id="entryActivityHeader" class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+                        <Title id="entryActivityTitle" text="{i18n>entryActivityTitle}"/>
+                        <Text id="entryActivityText" text="{i18n>entryActivityText}" class="sapUiTinyMarginTop"/>
+                    </VBox>
+                    <form:SimpleForm id="entryActivityForm" editable="true" layout="ResponsiveGridLayout">
+                        <form:content>
+                            <Label id="entryServiceLabel" text="{i18n>entryServiceLabel}"/>
+                            <Select id="serviceSelect"
+                                width="100%"
+                                forceSelection="false">
+                                <items/>
+                            </Select>
+                        </form:content>
+                    </form:SimpleForm>
+                </WizardStep>
+
+                <!-- Schritt 3 – Beschreibung (nur Pfad B & C), noch nicht ausgestaltet -->
+                <WizardStep id="descriptionStep"
+                    title="{i18n>wizardStep3Title}"
+                    validated="true">
+                    <Text id="descriptionStepText" text="{i18n>stepInProgressText}"/>
+                </WizardStep>
+
+                <!-- Schritt 4 – Menge & Titel (nur Pfad A), noch nicht ausgestaltet -->
+                <WizardStep id="quantityStep"
+                    title="{i18n>wizardStep4Title}"
+                    validated="true">
+                    <Text id="quantityStepText" text="{i18n>stepInProgressText}"/>
+                </WizardStep>
+
+                <!-- Schritt 5 – Abwicklung (nur Pfad B & C), noch nicht ausgestaltet -->
+                <WizardStep id="processingStep"
+                    title="{i18n>wizardStep5Title}"
+                    validated="true">
+                    <Text id="processingStepText" text="{i18n>stepInProgressText}"/>
+                </WizardStep>
+
+                <!-- Schritt 6 – Zusammenfassung (in allen Pfaden gleich), noch nicht ausgestaltet -->
+                <WizardStep id="summaryStep"
+                    title="{i18n>wizardStep6Title}"
+                    validated="true">
+                    <Text id="summaryStepText" text="{i18n>stepInProgressText}"/>
+                </WizardStep>
+            </Wizard>
+        </content>
+        <footer>
+            <OverflowToolbar id="wizardFooterToolbar">
+                <ToolbarSpacer id="wizardFooterSpacer"/>
+                <Button id="cancelButton" text="{i18n>cancelButton}" press=".onWizardCancel"/>
+            </OverflowToolbar>
+        </footer>
+    </Page>
+</mvc:View>
